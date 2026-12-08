@@ -1,0 +1,32 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Category {
+  id          Int        @id @default(autoincrement())
+  name        String     @db.VarChar(255)
+  description String?    @db.LongText
+  medicines   Medicine[]
+
+  @@map("category")
+}
+
+model Medicine {
+  id                   Int      @id @default(autoincrement())
+  name                 String   @db.VarChar(255)
+  manufacturer         String   @db.VarChar(255)
+  price                Decimal  @db.Decimal(10, 2)
+  stockQuantity        Int      @map("stock_quantity")
+  requiresPrescription Int      @map("requires_prescription") @db.TinyInt
+  categoryId           Int      @map("category_id")
+  category             Category @relation(fields: [categoryId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_58362A8D12469DE2")
+
+  @@index([categoryId], map: "IDX_58362A8D12469DE2")
+  @@map("medicine")
+}
